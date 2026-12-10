@@ -8,6 +8,14 @@ This repository contains the source code, notebooks, datasets, figures, and stat
 
 How does heterogeneity in physical two-qubit edge error rates affect the relative performance of cumulative two-qubit error-exposure-aware selection compared with routing-cost and mean-error objectives?
 
+## Key finding
+
+![Held-out results](results/24_final_reconciliation/heldout_success_gain_by_cv.png)
+
+The exposure-aware strategy improves simulated circuit success
+probability over routing-only selection on independently generated
+held-out noise profiles.
+
 ## Repository layout
 
 - `src/`: original benchmark core, topology definitions, and extended workload implementation.
