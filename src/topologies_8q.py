@@ -214,11 +214,11 @@ def get_topology_mappings(
 
 def _mapping_role(mapping_name: str) -> str:
     """Assign a stable semantic role to a candidate mapping."""
-    if mapping_name.startswith(("M1", "M2", "M3")):
+    if mapping_name.startswith("M1") or mapping_name.startswith("M2") or mapping_name.startswith("M3"):
         if "centered" in mapping_name:
             return "centered"
         return "compact"
-    if mapping_name.startswith(("M4", "M5")):
+    if mapping_name.startswith("M4") or mapping_name.startswith("M5"):
         if "no_center" in mapping_name:
             return "center_excluding"
         return "spread"
@@ -231,7 +231,7 @@ def mapping_metadata(
 ) -> list[dict[str, Any]]:
     """Return candidate mappings with unique identity and structural metrics.
 
-    The mapping is the human-readable candidate label. mapping_uid is the
+    ``mapping`` is the human-readable candidate label. ``mapping_uid`` is the
     unique identity used in datasets and remains unambiguous when the same
     candidate label occurs for different logical sizes or topologies.
     """
