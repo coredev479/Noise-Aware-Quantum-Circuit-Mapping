@@ -1,6 +1,12 @@
-numpy
-pandas
-matplotlib
+# Core numerical/data dependencies recorded in the final analysis environment.
+# Python version: 3.11.0 (see .python-version).
+numpy==1.26.4
+pandas==2.3.3
+
+# The exact Qiskit / Qiskit Aer versions were not captured in the final
+# Notebook 24/25 run manifest; install a mutually compatible pair and record
+# their versions before claiming a fully reproducible environment.
 qiskit
 qiskit-aer
+matplotlib
 jupyter
