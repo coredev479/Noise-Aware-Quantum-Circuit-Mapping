@@ -54,6 +54,10 @@ Exposure-aware minus baseline success probability, measured in percentage points
 
 The advantage over routing-only selection increases across the tested error-heterogeneity range. The improvement over the stronger minimum-CX-first baseline is substantially smaller. See `docs/results_and_limitations.md` and `results/25_cv_trend_cost_benefit/` for the detailed uncertainty estimates and benefit–cost interpretation.
 
+## Author contribution
+
+Project work includes experimental design, benchmark implementation, noisy-circuit simulation, statistical evaluation, held-out-profile validation, interpretation of results, and research documentation.
+
 ## Reconstructing the raw CSV datasets
 
 GitHub's web/API upload path did not accept the original raw CSVs as one large text file. Each raw dataset is therefore stored as nine ordered parts, each with its own header row.
@@ -80,6 +84,11 @@ The script checks that all part headers match and omits repeated headers when me
 4. Update local input/output paths in notebook cells when running outside the original Windows environment.
 
 The Notebook 24/25 workflows are post-processing analyses and do not rerun the full quantum simulations. The repository preserves supplied notebook outputs and datasets; the full end-to-end simulation pipeline has not been freshly executed as part of this upload.
+
+### Environment and version notes
+
+The final post-processing notebooks record Python 3.11.0, pandas 2.3.3, and NumPy 1.26.4. The exact Qiskit and Qiskit Aer versions used in the original simulation run were not captured in the final environment manifest, so they are intentionally not pinned to guessed versions. Before attempting a fresh end-to-end reproduction, install a mutually compatible Qiskit/Qiskit Aer pair, verify the run in a clean environment, and record the versions (for example, with `python -m pip show qiskit qiskit-aer`) before updating the dependency pins.
+
 
 ## Key metric definitions
 
