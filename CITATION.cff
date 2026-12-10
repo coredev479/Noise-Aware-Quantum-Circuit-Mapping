@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this code or the accompanying datasets, please cite this repository."
+type: software
+title: "An Empirical Study of Cumulative Two-Qubit Error Exposure for Quantum Circuit Mapping"
+authors:
+  - name: "Devraj"
+repository-code: "https://github.com/coredev479/Noise-Aware-Quantum-Circuit-Mapping"
