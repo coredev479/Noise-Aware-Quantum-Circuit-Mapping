@@ -85,8 +85,7 @@ def build_hardware_profiles(
             readout_errors = generate_error_values(
                 num_qubits, base_mean_ro, cv, rng_ro
             )
-
-            # Generate a common underlying 2Q error field when requested.
+                        # Generate a common underlying 2Q error field when requested.
             # This allows the same physical edge to have the same error
             # across different topology experiments.
             if common_edge_universe is None:
@@ -318,18 +317,21 @@ def run_experiments(
     rows = []
 
     level_order = {level: i for i, level in enumerate(hardware_profiles)}
+    circuit_order = {
+        name: i for i, name in enumerate(circuits.keys())
+    }
     # Preserve the frozen original seed schedule by default. New workloads can
     # supply explicit offsets; otherwise they receive deterministic offsets that
     # do not overlap the original four circuits.
     if circuit_seed_offsets is None:
-        circuit_seed_offsets = dict(ORIGINAL_CIRCUIT_SEED_OFFSETS)
+        CIRCUIT_SEED_OFFSETS = dict(ORIGINAL_CIRCUIT_SEED_OFFSETS)
     else:
-        circuit_seed_offsets = dict(circuit_seed_offsets)
+        CIRCUIT_SEED_OFFSETS = dict(circuit_seed_offsets)
 
     next_extension_offset = 4_000_000
     for circuit_name in circuits:
-        if circuit_name not in circuit_seed_offsets:
-            circuit_seed_offsets[circuit_name] = next_extension_offset
+        if circuit_name not in CIRCUIT_SEED_OFFSETS:
+            CIRCUIT_SEED_OFFSETS[circuit_name] = next_extension_offset
             next_extension_offset += 1_000_000
     mapping_order = {
         name: i for i, name in enumerate(mappings.keys())
@@ -351,10 +353,10 @@ def run_experiments(
 
                     simulator_seed = (
                         seed_base
-                        + circuit_seed_offsets[circuit_name]
-                        + level_order[level] * 10_000
-                        + hardware_index * 100
-                        + mapping_order[mapping_name]
+                       + CIRCUIT_SEED_OFFSETS[circuit_name]
+                       + level_order[level] * 10_000
+                       + hardware_index * 100
+                       + mapping_order[mapping_name]
                     )
 
                     result = simulator.run(
