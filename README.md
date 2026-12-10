@@ -1,110 +1,107 @@
-# An Empirical Study of Cumulative Two-Qubit Error Exposure for Quantum Circuit Mapping
+# Noise-Aware Quantum Circuit Mapping: An Empirical Study
 
-This repository contains the source code, notebooks, datasets, figures, and statistical outputs for an empirical study of quantum-circuit mapping selection under heterogeneous synthetic two-qubit gate noise.
+I built this project to study a fairly specific question: when two-qubit gate errors differ across a device's couplings, does choosing a circuit mapping by its cumulative two-qubit error exposure help more than choosing it by routing cost or average gate error?
 
-**Scope:** this is an empirical comparison of predefined candidate-mapping selection rules. It is not a newly proposed quantum mapping or routing algorithm.
+This is a simulation study, not a new routing algorithm. I compare four rules for choosing among five predefined candidate mappings for each circuit and hardware profile. All hardware-error profiles in this repository are synthetic.
 
-## Research question
-
-How does heterogeneity in physical two-qubit edge error rates affect the relative performance of cumulative two-qubit error-exposure-aware selection compared with routing-cost and mean-error objectives?
-
-## Key finding
+## Main result
 
 ![Held-out results](results/24_final_reconciliation/heldout_success_gain_by_cv.png)
 
-The exposure-aware strategy improves simulated circuit success
-probability over routing-only selection on independently generated
-held-out noise profiles.
+On the independently generated held-out profiles, exposure-aware selection improved the measured success probability by **1.02 percentage points** over routing-only selection. The gain over the stronger minimum-CX-first rule was much smaller: about **0.045 percentage points**. That difference matters when interpreting the result; the study does not show that exposure-aware selection is clearly better than every baseline.
 
-## Repository layout
+## What I tested
 
-- `src/`: original benchmark core, topology definitions, and extended workload implementation.
-- `notebooks/`: experimental, validation, sensitivity, reconciliation, and final trend-analysis notebooks (12–25; Notebook 16 was not among the supplied files).
-- `data/`: raw candidate datasets (split into ordered parts), exploratory summaries, robustness tables, audit outputs, sensitivity results, and final bootstrap tables.
-- `results/`: figures grouped by experimental stage; final result plots are in the Notebook 24/25 folders.
-- `docs/`: methodology, result interpretation, limitations, and reproducibility details.
-- `scripts/`: helper scripts, including reconstruction of split raw CSV datasets.
+The final experiment covers:
 
-## Experimental design
+- 12 quantum circuit workloads.
+- Four 8-qubit coupling graphs: line, ring, 2-by-4 grid, and star.
+- Nine target levels of two-qubit edge-error heterogeneity, from CV 0.0 to 0.8.
+- 20 independently generated hardware profiles for each topology/CV condition.
+- Five candidate mappings for each circuit and profile.
+- 10,000 measurement shots per candidate execution.
 
-The final CV-sweep development and held-out datasets each contain 43,200 candidate rows grouped into 8,640 mapping decisions, with five predefined candidates per decision. The benchmark covers 12 circuit workloads, four 8-qubit coupling topologies (`line_8`, `ring_8`, `grid_2x4`, and `star_8`), nine target two-qubit edge-error coefficient-of-variation (CV) levels from 0.0 to 0.8, and 20 generated hardware profiles per topology/CV condition.
+The development and held-out datasets each contain 43,200 candidate rows, grouped into 8,640 mapping decisions.
 
-The synthetic noise model includes one-qubit depolarizing errors, edge-specific two-qubit depolarizing errors, and symmetric readout bit-flip errors. The documented transpilation configuration uses H/X/CX basis gates, optimization level 0, basic routing, and transpiler seed 12345. Candidate executions use 10,000 shots.
+The noise model includes one-qubit depolarizing errors, edge-specific two-qubit depolarizing errors on CX gates, and symmetric readout bit-flip errors. Transpilation uses the H/X/CX basis, optimization level 0, basic routing, and transpiler seed 12345.
 
 ## Mapping-selection rules
 
-| Strategy | Selection rule |
+I compare the following four rules. Each one selects a mapping using its stated cost; the simulated success probability is measured afterwards and is not used to choose the mapping.
+
+| Rule | How the candidate is selected |
 |---|---|
-| `routing_lex_uid` | Minimize `extra_cx`, then `mapping_uid` |
-| `mean_2q_error_only` | Minimize `mean_2q_error`, then `mapping_uid` |
-| `min_cx_mean_error` | Minimize `extra_cx`, then `mean_2q_error`, then `mapping_uid` |
-| `exposure_aware` | Minimize `total_2q_exposure`, then `mapping_uid` |
+| Routing-only (`routing_lex_uid`) | Lowest additional CX count; mapping ID breaks ties |
+| Mean-error-only (`mean_2q_error_only`) | Lowest mean two-qubit error; mapping ID breaks ties |
+| Minimum-CX-first (`min_cx_mean_error`) | Lowest additional CX count, then lowest mean two-qubit error |
+| Exposure-aware (`exposure_aware`) | Lowest cumulative two-qubit error exposure; mapping ID breaks ties |
 
-The mean-error-only and minimum-CX-then-mean-error rules are distinct baselines. Observed success probability is an outcome, never a selection feature.
+## Results
 
-## Canonical headline results
-
-Exposure-aware minus baseline success probability, measured in percentage points (pp):
+Exposure-aware minus baseline success probability (percentage points):
 
 | Baseline | Development | Held-out |
 |---|---:|---:|
-| Routing-only | +0.935 pp | +1.022 pp |
-| Mean-error-only | +0.532 pp | +0.615 pp |
-| Minimum-CX-then-error | +0.047 pp | +0.045 pp |
+| Routing-only | +0.935 | +1.022 |
+| Mean-error-only | +0.532 | +0.615 |
+| Minimum-CX-first | +0.047 | +0.045 |
 
-The advantage over routing-only selection increases across the tested error-heterogeneity range. The improvement over the stronger minimum-CX-first baseline is substantially smaller. See `docs/results_and_limitations.md` and `results/25_cv_trend_cost_benefit/` for the detailed uncertainty estimates and benefit–cost interpretation.
+For the routing-only comparison, the 95% cluster-bootstrap confidence interval is [0.771, 1.109] pp on the development set and [0.819, 1.236] pp on the held-out set.
 
-## Author contribution
+The improvement over routing-only grows across the heterogeneity range tested. Against minimum-CX-first, the average gain is small and comes with a modest increase in additional CX gates. The detailed comparisons and cost analysis are in [the results and limitations notes](docs/results_and_limitations.md), with the final trend plots in [results/25_cv_trend_cost_benefit](results/25_cv_trend_cost_benefit/).
 
-Project work includes experimental design, benchmark implementation, noisy-circuit simulation, statistical evaluation, held-out-profile validation, interpretation of results, and research documentation.
+## My contribution
 
-## Reconstructing the raw CSV datasets
+I worked on the benchmark design and implementation, ran the noisy-circuit experiments, and compared the mapping-selection rules. I also carried out the paired statistical analysis, checked the held-out profiles and candidate-selection behaviour, and documented where the results do and do not support a strong conclusion.
 
-GitHub's web/API upload path did not accept the original raw CSVs as one large text file. Each raw dataset is therefore stored as nine ordered parts, each with its own header row.
+## Repository guide
 
-From the repository root, run:
+- [`src/`](src/): benchmark code, topology definitions, and circuit workloads.
+- [`notebooks/`](notebooks/): experiment notebooks and analysis. Notebook 16 was not part of the supplied material; the final reconciliation and trend analysis are in Notebooks 24 and 25.
+- [`data/`](data/): candidate-level datasets, summary tables, audits, and bootstrap outputs.
+- [`results/`](results/): figures from the analysis stages.
+- [`docs/`](docs/): methodology, results, and limitations.
+- [`scripts/`](scripts/): helper script for rebuilding the split CSV datasets.
+
+## Rebuilding the CSV datasets
+
+The development and held-out CSVs are split into nine ordered parts each. Every part includes a header row, so don't concatenate the files directly. From the repository root, run:
 
 ```bash
 python scripts/merge_dataset_parts.py --dataset development
 python scripts/merge_dataset_parts.py --dataset heldout
 ```
 
-This creates:
+The script checks that the headers match and writes one combined CSV for each dataset:
 
 - `data/development/17_cv_sweep_raw_combined.csv`
 - `data/heldout/19_heldout_cv_raw_combined.csv`
 
-The script checks that all part headers match and omits repeated headers when merging. Each reconstructed dataset should contain 43,200 data rows plus one header row.
+Each combined file should have 43,200 data rows plus its header.
 
-## Reproducing the analysis
+## Re-running the analysis
 
-1. Create a Python environment and install the dependencies listed in `requirements.txt`.
-2. Reconstruct the development and held-out datasets using the commands above.
-3. Open the notebooks in numerical order. Notebook 12 contains the expanded benchmark; notebooks 17–23 contain sweep, validation, robustness, sensitivity, and benefit–cost analyses; Notebook 24 performs final strategy reconciliation; Notebook 25 analyzes CV trends and cost–benefit behavior.
-4. Update local input/output paths in notebook cells when running outside the original Windows environment.
+1. Create a Python environment and install the packages in `requirements.txt`.
+2. Rebuild the development and held-out CSV files using the commands above.
+3. Open the notebooks in order. Notebooks 17–23 cover the corrected sweep, validation, robustness, sensitivity, and benefit–cost analysis. Notebook 24 reconciles the final strategy results, and Notebook 25 examines the trend across heterogeneity levels.
+4. Some notebook cells still refer to paths from the original Windows environment. Update those paths before running them elsewhere.
 
-The Notebook 24/25 workflows are post-processing analyses and do not rerun the full quantum simulations. The repository preserves supplied notebook outputs and datasets; the full end-to-end simulation pipeline has not been freshly executed as part of this upload.
+A reproducibility note: the saved outputs and datasets are included, but I have not freshly rerun the complete simulation and analysis pipeline from a clean environment as part of preparing this public repository. Notebooks 24 and 25 are post-processing notebooks; they analyse saved candidate-level data and do not rerun the quantum simulations.
 
-### Environment and version notes
+The final analysis notebooks record Python 3.11.0, pandas 2.3.3, and NumPy 1.26.4. The exact Qiskit and Qiskit Aer versions used for the original simulation run were not captured in the final environment manifest. I have left those dependencies unpinned rather than guess. A fresh end-to-end run should use a compatible Qiskit/Qiskit Aer pair and record the exact versions.
 
-The final post-processing notebooks record Python 3.11.0, pandas 2.3.3, and NumPy 1.26.4. The exact Qiskit and Qiskit Aer versions used in the original simulation run were not captured in the final environment manifest, so they are intentionally not pinned to guessed versions. Before attempting a fresh end-to-end reproduction, install a mutually compatible Qiskit/Qiskit Aer pair, verify the run in a clean environment, and record the versions (for example, with `python -m pip show qiskit qiskit-aer`) before updating the dependency pins.
+## How to read the metrics
 
-
-## Key metric definitions
-
-- `success_probability`: fraction of simulated measurement shots in the ideal output support; this is not state fidelity.
-- `extra_cx`: transpiled CX count minus logical CX count; it is not a direct SWAP count.
-- `total_2q_exposure`: sum of modeled physical CX error rates across compiled CX operations; it is an additive proxy, not an exact circuit failure probability.
+- **Success probability:** the fraction of measured shots that fall within the ideal output support. This is not state fidelity.
+- **Additional CX gates (`extra_cx`):** transpiled CX count minus the logical circuit's CX count. It is not a direct count of SWAP gates.
+- **Cumulative two-qubit exposure (`total_2q_exposure`):** the sum of the modelled physical CX error rates over the compiled circuit. It is an additive comparison metric, not an exact circuit-failure probability.
 
 ## Limitations
 
-- Noise profiles are synthetic; no physical processor or public calibration snapshot was evaluated.
-- The model omits T1/T2 relaxation, coherent errors, crosstalk, and temporal calibration drift.
-- Five predefined candidate mappings are evaluated per decision; this is not exhaustive mapping search.
-- Results are conditional on the tested workloads, topologies, candidate sets, and transpiler configuration.
-- Held-out data use independently generated profiles from the same general synthetic model family; this is not external-device validation.
-- CV subgroup intervals are pointwise/descriptive and are not multiplicity-adjusted.
+The results are limited to the workloads, topologies, transpilation settings, and five candidate mappings included here. The noise profiles are synthetic; no physical processor or public calibration snapshot was tested. The model also leaves out T1/T2 relaxation, coherent errors, crosstalk, and calibration drift.
+
+The held-out profiles use independent random seeds, but they come from the same general synthetic noise-model family as the development profiles. They are not validation on a different device or a different noise model. The CV subgroup intervals are descriptive and are not adjusted for multiple comparisons.
 
 ## Publication status
 
-No publication or peer-review status is claimed. Please cite a manuscript only once a final citation is available.
+This repository describes an empirical study. No peer-reviewed publication is claimed.
