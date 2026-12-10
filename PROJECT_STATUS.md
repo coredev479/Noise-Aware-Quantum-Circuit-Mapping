@@ -1,9 +1,10 @@
 # Project status and reproducibility notes
 
-- The included notebooks were supplied by the project author. Notebook 24 and Notebook 25 are the latest final reconciliation and CV/cost–benefit analysis artifacts in the uploaded set.
-- The final analysis notebooks are post-processing only; they do not rerun quantum simulations.
-- The final development and held-out files each contain 43,200 candidate rows and 8,640 decision groups.
-- The final seed audit reports 20 unique development seeds, 80 unique held-out seeds, and zero overlap.
-- The included source files are the revised benchmark core, 8-qubit topology support, and extended workload suite supplied with the project.
-- This packaging step did not execute the full simulation pipeline or rerun the analysis. The output tables are retained notebook outputs.
-- The notebooks were developed with local Windows paths. For portability, adjust the path candidate lists near the beginning of the analysis cells to the included `data/development/` and `data/heldout/` locations.
+- Original benchmark source files are preserved in `src/`.
+- Experimental notebooks supplied for this repository are notebooks 12–15 and 17–25. Notebook 16 was not included in the uploaded source materials.
+- The final development and held-out CV-sweep datasets each contain 43,200 candidate rows and 8,640 decision groups. Each is stored in nine ordered CSV parts with repeated headers; use `scripts/merge_dataset_parts.py` to reconstruct the original CSV.
+- Notebook 24 is the final strategy reconciliation; Notebook 25 contains CV trend and cost–benefit analysis.
+- The reported seed audit found no overlap between the included development and held-out seed inventories (20 development seeds, 80 held-out seeds).
+- The analysis notebooks retain saved outputs. The full simulation/analysis pipeline was not freshly executed as part of GitHub packaging.
+- The notebooks include local Windows path assumptions. Adjust input/output path candidates for your environment before rerunning them.
+- The uploaded source code is the project author's original supplied code; the Python source and notebooks should be reviewed in a fresh environment before claiming full end-to-end reproducibility.
