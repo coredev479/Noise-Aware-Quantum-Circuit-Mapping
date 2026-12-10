@@ -1,0 +1,5 @@
+decision_relation,contrast,n_decisions,n_profile_clusters,mean_delta_success,ci95_low,ci95_high
+agreement,exposure_minus_routing,1339,60,0.0,0.0,0.0
+agreement,exposure_minus_mean_error,1339,60,0.009412696041822257,0.00899940874368069,0.012074142407601823
+disagreement,exposure_minus_routing,1541,60,0.01232414016872161,0.00971551635745923,0.014562065262954097
+disagreement,exposure_minus_mean_error,1541,60,0.004637443218689163,0.004366018378682303,0.007141067606689937
